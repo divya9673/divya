@@ -92,3 +92,4 @@ con.close()
 IN TERMINAL:
 
 pip install mysql-connector-python
+python Pr8.py
