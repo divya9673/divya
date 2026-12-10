@@ -1,0 +1,58 @@
+// 1. Select database and clear old data (safe for re-testing)
+use college
+db.student.drop()
+db.createCollection("student")
+
+// ==========================================
+// 2. CREATE (Insert Documents)
+// ==========================================
+db.student.insertOne({ _id: 1, name: "Amit", branch: "CS", marks: 85 })
+
+db.student.insertMany([
+  { _id: 2, name: "Sneha", branch: "IT", marks: 75 },
+  { _id: 3, name: "Rahul", branch: "CS", marks: 60 },
+  { _id: 4, name: "Priya", branch: "ENTC", marks: 90 }
+])
+
+// ==========================================
+// 3. READ (Display Documents)
+// ==========================================
+db.student.find()
+
+// ==========================================
+// 4. UPDATE (Modify a Document)
+// ==========================================
+db.student.updateOne({ _id: 3 }, { $set: { marks: 72 } })
+db.student.find({ _id: 3 })
+
+// ==========================================
+// 5. DELETE (Remove a Document)
+// ==========================================
+db.student.deleteOne({ _id: 4 })
+db.student.find()
+
+// ==========================================
+// 6. SAVE METHOD (Insert if new, Update if exists)
+// ==========================================
+// Inserts Karan (_id: 5) because _id 5 does not exist yet
+db.student.replaceOne({ _id: 5 }, { _id: 5, name: "Karan", branch: "IT", marks: 80 }, { upsert: true })
+
+// Updates Karan (_id: 5) because _id 5 already exists now
+db.student.replaceOne({ _id: 5 }, { _id: 5, name: "Karan", branch: "IT", marks: 88 }, { upsert: true })
+
+db.student.find()
+
+// ==========================================
+// 7. LOGICAL OPERATORS ($and, $or, $nor, $not)
+// ==========================================
+// $and: CS branch AND marks > 70 (Output: Amit, Rahul)
+db.student.find({ $and: [ { branch: "CS" }, { marks: { $gt: 70 } } ] })
+
+// $or: CS branch OR IT branch (Output: Amit, Sneha, Rahul, Karan)
+db.student.find({ $or: [ { branch: "CS" }, { branch: "IT" } ] })
+
+// $nor: Neither CS branch NOR marks > 80 (Output: Sneha)
+db.student.find({ $nor: [ { branch: "CS" }, { marks: { $gt: 80 } } ] })
+
+// $not: Marks NOT greater than 80 (Output: Sneha, Rahul)
+db.student.find({ marks: { $not: { $gt: 80 } } })
